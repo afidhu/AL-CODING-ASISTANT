@@ -1,73 +1,86 @@
-
-
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-
-import '../networks/api_services.dart';
 import 'package:http/http.dart' as http;
 
+class ChatMessage {
+  String text;
+  bool isUser;
+
+  ChatMessage({
+    required this.text,
+    required this.isUser,
+  });
+}
 
 class AiController extends GetxController {
-  final  apiServices =ApiServices();
 
-  var userText = ''.obs;
-  Future<dynamic> streamAi(String userQn) async {
+  var messages = <ChatMessage>[].obs;
 
-    final request = http.Request(
-      'POST',
-      Uri.parse('http://127.0.0.1:8000/chats/'),
+  Future<void> streamAi(String userQn) async {
+
+    if (userQn.trim().isEmpty) return;
+
+    // Add user message
+    messages.add(
+      ChatMessage(
+        text: userQn,
+        isUser: true,
+      ),
     );
 
-    request.headers['Content-Type'] = 'application/json';
+    // Add empty AI message
+    messages.add(
+      ChatMessage(
+        text: '',
+        isUser: false,
+      ),
+    );
 
-    request.body = jsonEncode({
-      "message": userQn
-    });
+    final aiIndex = messages.length - 1;
 
-    final response = await request.send();
+    try {
 
-    response.stream
-        .transform(utf8.decoder)
-        .listen((chunk) {
+      final request = http.Request(
+        'POST',
+        Uri.parse('http://127.0.0.1:8000/chats/'),
+      );
 
-          userText.value += chunk;
-      print(chunk);
+      request.headers['Content-Type'] = 'application/json';
 
-    });
-  }
+      request.body = jsonEncode({
+        "message": userQn
+      });
 
-  Future<dynamic> getAiResponse() async{
+      final response = await request.send();
 
-    try{
-      final response = await apiServices.dio.post('/chats/',data: {"message":"what is ai"},options:   Options(
-        responseType: ResponseType.stream,
-      ),);
+      response.stream
+          .transform(utf8.decoder)
+          .listen((chunk) {
 
-      if(response.statusCode == 200 || response.statusCode ==201){
-        final stream = response.data.stream;
+        messages[aiIndex].text += chunk;
 
-        stream.listen((chunk) {
+        messages.refresh();
 
-          final text = utf8.decode(chunk);
+      });
 
-           print(text);
-        });
-      }
-      else{
-        debugPrint('response is ${response}');
-      }
-    } catch(e){
-      debugPrint('internal server error at :: ${e}');
+    } catch (e) {
+
+      messages[aiIndex].text =
+      "Failed to get AI response";
+
+      messages.refresh();
     }
   }
-
   @override
   void onInit() {
-    // TODO: implement onInit
     super.onInit();
-    // streamAi();
+
+    messages.add(
+      ChatMessage(
+        text: "Hello 👋 I'm your AI Coding Assistant. Ask me anything about Flutter, Django, Node.js, SQL, React, or programming.",
+        isUser: false,
+      ),
+    );
   }
 }

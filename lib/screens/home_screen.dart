@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 
 import '../controller/ai_controller.dart';
 
@@ -48,64 +47,106 @@ TextEditingController userInput = TextEditingController();
 
           /// CHAT AREA
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
+            child: Obx(
+                  () => ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: aiController.messages.length,
+                itemBuilder: (context, index) {
 
-                /// USER MESSAGE
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    margin: const EdgeInsets.only(bottom: 14),
-                    constraints: const BoxConstraints(
-                      maxWidth: 300,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xff2563EB),
-                          Color(0xff3B82F6),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: const Text(
-                      "How do I connect Flutter with Ollama?",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                ),
+                  final msg = aiController.messages[index];
 
-                /// AI MESSAGE
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    margin: const EdgeInsets.only(bottom: 14),
-                    constraints: const BoxConstraints(
-                      maxWidth: 320,
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: Row(
+                      mainAxisAlignment: msg.isUser
+                          ? MainAxisAlignment.end
+                          : MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+
+                        /// AI AVATAR
+                        if (!msg.isUser)
+                          const CircleAvatar(
+                            radius: 18,
+                            backgroundColor: Color(0xff2563EB),
+                            child: Icon(
+                              Icons.smart_toy,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                          ),
+
+                        if (!msg.isUser)
+                          const SizedBox(width: 8),
+
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+
+                            decoration: BoxDecoration(
+
+                              gradient: msg.isUser
+                                  ? const LinearGradient(
+                                colors: [
+                                  Color(0xff2563EB),
+                                  Color(0xff3B82F6),
+                                ],
+                              )
+                                  : null,
+
+                              color: msg.isUser
+                                  ? null
+                                  : const Color(0xff1E293B),
+
+                              borderRadius: BorderRadius.only(
+                                topLeft: const Radius.circular(18),
+                                topRight: const Radius.circular(18),
+                                bottomLeft: Radius.circular(
+                                  msg.isUser ? 18 : 0,
+                                ),
+                                bottomRight: Radius.circular(
+                                  msg.isUser ? 0 : 18,
+                                ),
+                              ),
+
+                              border: Border.all(
+                                color: Colors.white10,
+                              ),
+                            ),
+
+                            child: SelectableText(
+                              msg.text,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        /// USER AVATAR
+                        if (msg.isUser)
+                          const SizedBox(width: 8),
+
+                        if (msg.isUser)
+                          const CircleAvatar(
+                            radius: 18,
+                            backgroundColor: Color(0xff7C3AED),
+                            child: Icon(
+                              Icons.person,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                          ),
+                      ],
                     ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xff1E293B),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: Colors.white10,
-                      ),
-                    ),
-                    child: Obx(()=> Text(
-                      aiController.userText.value,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                      ),
-                    )),
-                  ),
-                ),
-              ],
+                  );
+                },
+              ),
             ),
           ),
 
@@ -121,11 +162,10 @@ TextEditingController userInput = TextEditingController();
             child: Row(
               children: [
 
-                /// TEXT FIELD
                 Expanded(
                   child: TextFormField(
-
                     controller: userInput,
+
                     style: const TextStyle(
                       color: Colors.white,
                     ),
@@ -139,22 +179,35 @@ TextEditingController userInput = TextEditingController();
                       filled: true,
                       fillColor: const Color(0xff0F172A),
 
-                      contentPadding: const EdgeInsets.symmetric(
+                      contentPadding:
+                      const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 14,
                       ),
 
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius:
+                        BorderRadius.circular(30),
                         borderSide: BorderSide.none,
                       ),
                     ),
+
+                    onFieldSubmitted: (_) {
+
+                      final text =
+                      userInput.text.trim();
+
+                      if (text.isEmpty) return;
+
+                      aiController.streamAi(text);
+
+                      userInput.clear();
+                    },
                   ),
                 ),
 
                 const SizedBox(width: 10),
 
-                /// SEND BUTTON
                 Container(
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
@@ -167,7 +220,15 @@ TextEditingController userInput = TextEditingController();
                   ),
                   child: IconButton(
                     onPressed: () {
-                      aiController.streamAi(userInput.text);
+
+                      final text =
+                      userInput.text.trim();
+
+                      if (text.isEmpty) return;
+
+                      aiController.streamAi(text);
+
+                      userInput.clear();
                     },
                     icon: const Icon(
                       Icons.send,
