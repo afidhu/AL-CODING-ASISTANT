@@ -1,4 +1,5 @@
 import 'package:al_coding_assistant/screens/home_screen.dart';
+import 'package:al_coding_assistant/screens/markdown_demo.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 
@@ -33,6 +34,7 @@ class MyApp extends StatelessWidget {
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
       home: const HomeScreen()
+      // home: const MarkdownDemo()
     );
   }
 }

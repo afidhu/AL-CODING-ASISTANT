@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 class ApiServices {
   // static const String baseUrl ="http://192.168.1.3:8000";
   static const String baseUrl ="http://127.0.0.1:8000";
-  // static const String chatUrl ="$baseUrl/chats/";
+  // static const String chatUrl ="$baseUrl/chats/";http://127.0.0.1:8000/api/generate/
 
 
     final dio = Dio(BaseOptions(

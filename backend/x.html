@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<style>
+    body {
+font-family: Arial, sans-serif;
+background-color: #f2f2f2; /* Light gray background */
+}
+
+.login-container {
+width: 300px; /* Set a fixed width for the container */
+margin: 50px auto; /* Center the form horizontally */
+padding: 20px; /* Add some padding to make it look better */
+border: 1px solid #ccc; /* Add a light gray border */
+border-radius: 10px; /* Make the corners slightly rounded */
+box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Add some subtle shadow effect */
+}
+
+.login-form {
+margin-top: 20px; /* Move the form title above the input fields */
+}
+
+input[type="text"], input[type="password"] {
+width: 100%; /* Make all inputs take up the full width */
+padding: 10px; /* Add some padding to make the text more readable */
+border-bottom: 1px solid #ccc; /* Add a light gray bottom border for inputs */
+}
+
+input[type="text"]:focus, input[type="password"]:focus {
+outline: none; /* Remove the default outline on focus */
+border-bottom-color: #aaa; /* Change the border color on focus */
+}
+
+button[type="submit"] {
+width: 100%; /* Make the submit button take up the full width */
+padding: 10px; /* Add some padding to make it more comfortable */
+background-color: #4CAF50; /* Set a green background for the button */
+color: #fff; /* Make the text white for better visibility */
+border: none; /* Remove the default border */
+cursor: pointer; /* Change the cursor shape to a hand when hovering */
+}
+
+button[type="submit"]:hover {
+background-color: #3e8e41; /* Change the button color on hover */
+}
+</style>
+<body>
+    <div class="login-container">
+        <h2>Login</h2>
+        <form id="login-form">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username"><br><br>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password"><br><br>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+    <script >
+        const loginForm = document.getElementById('login-form');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // For now, this is just a simple example. In a real application,
+            // you would make an API call to verify the credentials.
+            if (username === 'admin' && password === 'password') {
+                window.location.href = 'https://example.com/dashboard';
+            } else {
+                alert('Invalid username or password');
+            }
+        });
+    </script>
+</body>
+
+</html>
