@@ -41,10 +41,10 @@ class AiController extends GetxController {
 
     try {
 
-      final request = http.Request(
-        'POST',
-        Uri.parse('http://127.0.0.1:8000/api/generate/'),
-      );
+    final request = http.Request(
+      'POST',
+      Uri.parse('http://127.0.0.1:8000/chats/'),
+    );
 
       request.headers['Content-Type'] = 'application/json';
 
