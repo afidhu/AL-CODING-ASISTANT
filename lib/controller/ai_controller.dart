@@ -43,7 +43,7 @@ class AiController extends GetxController {
 
     final request = http.Request(
       'POST',
-      Uri.parse('http://127.0.0.1:8000/api/generate/'),
+      Uri.parse('http://192.168.1.4:8000/api/generate/'),
     );
 
       request.headers['Content-Type'] = 'application/json';
@@ -68,7 +68,7 @@ class AiController extends GetxController {
 
       messages[aiIndex].text =
       "Failed to get AI response";
-
+print('error at :$e');
       messages.refresh();
     }
   }
